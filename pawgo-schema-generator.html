@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pawgo Schema Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --teal: #009fd9;
+  --teal-dark: #007aaa;
+  --teal-light: #e6f7fd;
+  --bg: #f4f5f7;
+  --surface: #ffffff;
+  --border: #e2e4e9;
+  --text: #1a1d23;
+  --muted: #6b7280;
+  --success: #16a34a;
+  --success-bg: #f0fdf4;
+  --error: #dc2626;
+  --error-bg: #fef2f2;
+  --warning: #d97706;
+  --warning-bg: #fffbeb;
+  --mono: 'IBM Plex Mono', monospace;
+  --sans: 'IBM Plex Sans', sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  min-height: 100vh;
+}
+
+.header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 1rem 2rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo-mark {
+  width: 32px;
+  height: 32px;
+  background: var(--teal);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: -0.5px;
+}
+
+.logo-text {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.logo-sub {
+  font-size: 12px;
+  color: var(--muted);
+  font-family: var(--mono);
+}
+
+.badge {
+  margin-left: auto;
+  background: var(--teal-light);
+  color: var(--teal-dark);
+  font-size: 11px;
+  font-weight: 500;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-family: var(--mono);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 420px 1fr;
+  gap: 0;
+  min-height: calc(100vh - 61px);
+}
+
+.panel-left {
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  padding: 1.5rem;
+}
+
+.panel-right {
+  background: #1e2230;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.tab-bar {
+  display: flex;
+  gap: 0;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 1.5rem;
+}
+
+.tab {
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all 0.15s;
+  background: none;
+  border-top: none;
+  border-left: none;
+  border-right: none;
+  font-family: var(--sans);
+}
+
+.tab.active {
+  color: var(--teal);
+  border-bottom-color: var(--teal);
+}
+
+.tab:hover:not(.active) {
+  color: var(--text);
+}
+
+.section {
+  margin-bottom: 1.5rem;
+}
+
+.section-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+.field {
+  margin-bottom: 10px;
+}
+
+.field label {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.field input, .field textarea, .field select {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 13px;
+  font-family: var(--sans);
+  color: var(--text);
+  background: var(--bg);
+  transition: border-color 0.15s;
+  outline: none;
+}
+
+.field input:focus, .field textarea:focus, .field select:focus {
+  border-color: var(--teal);
+  background: white;
+}
+
+.field textarea {
+  resize: vertical;
+  min-height: 70px;
+  font-size: 12px;
+}
+
+.field .hint {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+.row2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.btn-generate {
+  width: 100%;
+  padding: 10px;
+  background: var(--teal);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: var(--sans);
+  cursor: pointer;
+  transition: background 0.15s;
+  margin-bottom: 10px;
+}
+
+.btn-generate:hover { background: var(--teal-dark); }
+
+.btn-validate {
+  width: 100%;
+  padding: 9px;
+  background: transparent;
+  color: var(--teal);
+  border: 1px solid var(--teal);
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  font-family: var(--sans);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.btn-validate:hover {
+  background: var(--teal-light);
+}
+
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+.code-title {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: rgba(255,255,255,0.5);
+}
+
+.code-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.btn-copy {
+  padding: 5px 12px;
+  background: rgba(255,255,255,0.08);
+  color: rgba(255,255,255,0.7);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 5px;
+  font-size: 12px;
+  font-family: var(--mono);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.btn-copy:hover {
+  background: rgba(255,255,255,0.15);
+  color: white;
+}
+
+.btn-copy.copied {
+  background: rgba(22,163,74,0.2);
+  border-color: rgba(22,163,74,0.4);
+  color: #4ade80;
+}
+
+.code-area {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1.5rem;
+}
+
+pre {
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.7;
+  color: #e2e8f0;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: rgba(255,255,255,0.2);
+  gap: 12px;
+  font-family: var(--mono);
+  font-size: 13px;
+}
+
+.empty-icon {
+  font-size: 32px;
+  opacity: 0.4;
+}
+
+.status-bar {
+  padding: 10px 16px;
+  border-top: 1px solid rgba(255,255,255,0.08);
+  display: flex;
+  gap: 16px;
+  font-family: var(--mono);
+  font-size: 11px;
+}
+
+.stat {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.dot.ok { background: #4ade80; }
+.dot.warn { background: #fbbf24; }
+.dot.err { background: #f87171; }
+.dot.neutral { background: rgba(255,255,255,0.3); }
+
+.stat-label { color: rgba(255,255,255,0.4); }
+.stat-value { color: rgba(255,255,255,0.8); }
+
+.issues-panel {
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  max-height: 160px;
+  overflow-y: auto;
+}
+
+.issue {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+}
+
+.issue-icon {
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-weight: 600;
+  font-family: var(--mono);
+  white-space: nowrap;
+  margin-top: 1px;
+}
+
+.issue-icon.ok { background: var(--success-bg); color: var(--success); }
+.issue-icon.warn { background: var(--warning-bg); color: var(--warning); }
+.issue-icon.err { background: var(--error-bg); color: var(--error); }
+
+.issue-text { color: var(--text); line-height: 1.5; }
+
+.divider {
+  height: 1px;
+  background: var(--border);
+  margin: 1.5rem 0;
+}
+
+.highlight-key { color: #7dd3fc; }
+.highlight-str { color: #86efac; }
+.highlight-num { color: #fca5a5; }
+.highlight-bool { color: #c4b5fd; }
+.highlight-null { color: #94a3b8; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">
+    <div class="logo-mark">PG</div>
+    <div>
+      <div class="logo-text">Pawgo Schema Generator</div>
+      <div class="logo-sub">schema.org structured data builder</div>
+    </div>
+  </div>
+  <div class="badge">v1.0 · Bixeltek</div>
+</div>
+
+<div class="layout">
+  <div class="panel-left">
+    <div class="tab-bar">
+      <button class="tab active" onclick="switchTab('city')">City Page</button>
+      <button class="tab" onclick="switchTab('state')">State Page</button>
+    </div>
+
+    <div id="city-form">
+      <div class="section">
+        <div class="section-label">Location</div>
+        <div class="row2">
+          <div class="field">
+            <label>City Name</label>
+            <input type="text" id="city-name" placeholder="Seattle" oninput="autoSlug('city-name','city-slug')">
+          </div>
+          <div class="field">
+            <label>City Slug</label>
+            <input type="text" id="city-slug" placeholder="seattle">
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label>State Name</label>
+            <input type="text" id="city-state-name" placeholder="Washington" oninput="autoSlug('city-state-name','city-state-slug')">
+          </div>
+          <div class="field">
+            <label>State Code</label>
+            <input type="text" id="city-state-code" placeholder="WA" maxlength="2" style="text-transform:uppercase">
+          </div>
+        </div>
+        <div class="field">
+          <label>State Slug</label>
+          <input type="text" id="city-state-slug" placeholder="washington">
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-label">Coordinates</div>
+        <div class="row2">
+          <div class="field">
+            <label>Latitude</label>
+            <input type="text" id="city-lat" placeholder="47.6062">
+          </div>
+          <div class="field">
+            <label>Longitude</label>
+            <input type="text" id="city-lng" placeholder="-122.3321">
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-label">Neighborhoods <span style="font-weight:400;text-transform:none;font-size:10px">(comma separated)</span></div>
+        <div class="field">
+          <textarea id="city-neighborhoods" placeholder="Capitol Hill, Ballard, Fremont, Queen Anne, Belltown"></textarea>
+          <div class="hint">These will use schema.org/Place type (fixes the Neighborhood error)</div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-label">FAQ (optional)</div>
+        <div class="field">
+          <label>Q1</label>
+          <input type="text" id="faq1-q" placeholder="How much does mobile pet grooming cost in Seattle?">
+        </div>
+        <div class="field">
+          <label>A1</label>
+          <textarea id="faq1-a" placeholder="Pawgo offers transparent pricing in Seattle based on your pet's breed, size, and coat condition." style="min-height:50px"></textarea>
+        </div>
+        <div class="field">
+          <label>Q2</label>
+          <input type="text" id="faq2-q" placeholder="Is Pawgo available on weekends in Seattle?">
+        </div>
+        <div class="field">
+          <label>A2</label>
+          <textarea id="faq2-a" placeholder="Yes. Pawgo groomers in Seattle are available seven days a week." style="min-height:50px"></textarea>
+        </div>
+        <div class="field">
+          <label>Q3</label>
+          <input type="text" id="faq3-q" placeholder="Which neighborhoods in Seattle does Pawgo serve?">
+        </div>
+        <div class="field">
+          <label>A3</label>
+          <textarea id="faq3-a" placeholder="Pawgo serves neighborhoods throughout Seattle including Capitol Hill, Ballard, and Fremont." style="min-height:50px"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div id="state-form" style="display:none">
+      <div class="section">
+        <div class="section-label">State</div>
+        <div class="row2">
+          <div class="field">
+            <label>State Name</label>
+            <input type="text" id="state-name" placeholder="Washington" oninput="autoSlug('state-name','state-slug')">
+          </div>
+          <div class="field">
+            <label>State Slug</label>
+            <input type="text" id="state-slug" placeholder="washington">
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-label">Cities Served <span style="font-weight:400;text-transform:none;font-size:10px">(comma separated)</span></div>
+        <div class="field">
+          <textarea id="state-cities" placeholder="Seattle, Tacoma, Bellevue, Spokane, Olympia"></textarea>
+          <div class="hint">City slugs will be auto-generated from names</div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-label">FAQ (optional)</div>
+        <div class="field">
+          <label>Q1</label>
+          <input type="text" id="sfaq1-q" placeholder="Does Pawgo serve all of Washington?">
+        </div>
+        <div class="field">
+          <label>A1</label>
+          <textarea id="sfaq1-a" placeholder="Pawgo serves major cities and surrounding areas across Washington state." style="min-height:50px"></textarea>
+        </div>
+        <div class="field">
+          <label>Q2</label>
+          <input type="text" id="sfaq2-q" placeholder="How do I book a groomer in Washington?">
+        </div>
+        <div class="field">
+          <label>A2</label>
+          <textarea id="sfaq2-a" placeholder="You can book directly on Pawgo.com by entering your city and selecting a certified groomer near you." style="min-height:50px"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <button class="btn-generate" onclick="generate()">Generate Schema JSON</button>
+    <button class="btn-validate" onclick="openValidator()">Open schema.org Validator ↗</button>
+  </div>
+
+  <div class="panel-right" style="display:flex;flex-direction:column">
+    <div class="code-header">
+      <span class="code-title" id="code-title">schema output · JSON-LD</span>
+      <div class="code-actions">
+        <button class="btn-copy" id="copy-btn" onclick="copySchema()">Copy JSON</button>
+      </div>
+    </div>
+
+    <div class="code-area" id="code-area">
+      <div class="empty-state">
+        <div class="empty-icon">{ }</div>
+        <div>Fill in the form and click Generate</div>
+      </div>
+    </div>
+
+    <div class="issues-panel" id="issues-panel" style="display:none"></div>
+
+    <div class="status-bar" id="status-bar">
+      <div class="stat">
+        <div class="dot neutral"></div>
+        <span class="stat-label">status</span>
+        <span class="stat-value" id="stat-status">waiting</span>
+      </div>
+      <div class="stat">
+        <div class="dot neutral" id="dot-errors"></div>
+        <span class="stat-label">errors</span>
+        <span class="stat-value" id="stat-errors">—</span>
+      </div>
+      <div class="stat">
+        <div class="dot neutral" id="dot-warns"></div>
+        <span class="stat-label">warnings</span>
+        <span class="stat-value" id="stat-warns">—</span>
+      </div>
+      <div class="stat">
+        <div class="dot neutral" id="dot-nodes"></div>
+        <span class="stat-label">nodes</span>
+        <span class="stat-value" id="stat-nodes">—</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentTab = 'city';
+let generatedSchema = null;
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('city-form').style.display = tab === 'city' ? 'block' : 'none';
+  document.getElementById('state-form').style.display = tab === 'state' ? 'block' : 'none';
+}
+
+function autoSlug(sourceId, targetId) {
+  const val = document.getElementById(sourceId).value;
+  document.getElementById(targetId).value = val.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
+}
+
+function slugify(str) {
+  return str.toLowerCase().trim().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
+}
+
+function getFAQs(prefix, count) {
+  const faqs = [];
+  for (let i = 1; i <= count; i++) {
+    const q = document.getElementById(`${prefix}faq${i}-q`)?.value?.trim();
+    const a = document.getElementById(`${prefix}faq${i}-a`)?.value?.trim();
+    if (q && a) faqs.push({ question: q, answer: a });
+  }
+  return faqs;
+}
+
+function generateCitySchema() {
+  const city = {
+    name: document.getElementById('city-name').value.trim() || 'Seattle',
+    slug: document.getElementById('city-slug').value.trim() || 'seattle'
+  };
+  const state = {
+    name: document.getElementById('city-state-name').value.trim() || 'Washington',
+    code: document.getElementById('city-state-code').value.trim().toUpperCase() || 'WA',
+    slug: document.getElementById('city-state-slug').value.trim() || 'washington'
+  };
+  const lat = parseFloat(document.getElementById('city-lat').value) || null;
+  const lng = parseFloat(document.getElementById('city-lng').value) || null;
+  const neighborhoodRaw = document.getElementById('city-neighborhoods').value;
+  const neighborhoods = neighborhoodRaw.split(',').map(n => n.trim()).filter(Boolean);
+  const faqs = getFAQs('', 3);
+
+  const baseUrl = `https://pawgo.com/us/${state.slug}/${city.slug}`;
+
+  const graph = [
+    {
+      '@type': 'WebPage',
+      '@id': `${baseUrl}/#webpage`,
+      url: baseUrl,
+      name: `Mobile Pet Grooming in ${city.name}, ${state.code} – Pawgo`,
+      description: `Mobile pet grooming in ${city.name}, ${state.code} for dogs and cats. Pawgo provides professional at-home grooming with certified groomers and transparent pricing.`,
+      isPartOf: { '@id': 'https://pawgo.com/#website' },
+      breadcrumb: { '@id': `${baseUrl}/#breadcrumb` },
+      inLanguage: 'en-US'
+    },
+    {
+      '@type': 'BreadcrumbList',
+      '@id': `${baseUrl}/#breadcrumb`,
+      name: `Breadcrumbs for ${city.name}`,
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://pawgo.com' },
+        { '@type': 'ListItem', position: 2, name: 'Service Areas', item: 'https://pawgo.com/service-areas' },
+        { '@type': 'ListItem', position: 3, name: state.name, item: `https://pawgo.com/us/${state.slug}` },
+        { '@type': 'ListItem', position: 4, name: city.name, item: baseUrl }
+      ]
+    },
+    {
+      '@type': 'LocalBusiness',
+      '@id': `${baseUrl}/#local-business`,
+      name: `Pawgo Mobile Pet Grooming – ${city.name}`,
+      url: baseUrl,
+      description: `Cage-free, at-home mobile pet grooming in ${city.name}, ${state.code}. Certified independent groomers come to your door 7 days a week.`,
+      priceRange: '$$',
+      image: 'https://pawgo.com/logo.png',
+      address: {
+        '@type': 'PostalAddress',
+        addressLocality: city.name,
+        addressRegion: state.code,
+        addressCountry: 'US'
+      },
+      ...(lat && lng ? { geo: { '@type': 'GeoCoordinates', latitude: lat, longitude: lng } } : {}),
+      areaServed: {
+        '@type': 'City',
+        name: city.name,
+        ...(neighborhoods.length ? {
+          containsPlace: neighborhoods.map(n => ({
+            '@type': 'Place',
+            name: n
+          }))
+        } : {})
+      },
+      openingHoursSpecification: {
+        '@type': 'OpeningHoursSpecification',
+        dayOfWeek: ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']
+      },
+      hasOfferCatalog: {
+        '@type': 'OfferCatalog',
+        name: `Pet Grooming Services in ${city.name}`,
+        itemListElement: [
+          {
+            '@type': 'Offer',
+            itemOffered: {
+              '@type': 'Service',
+              name: `Full Groom – ${city.name}`,
+              description: 'Complete grooming session including bath and brush, haircut, blow dry, nail clipping, and ear cleaning.'
+            }
+          },
+          {
+            '@type': 'Offer',
+            itemOffered: {
+              '@type': 'Service',
+              name: `Bath & Brush – ${city.name}`,
+              description: 'Bath and thorough brushing to remove dirt, loose hair, and tangles.'
+            }
+          },
+          {
+            '@type': 'Offer',
+            itemOffered: {
+              '@type': 'Service',
+              name: `Bath & Tidy – ${city.name}`,
+              description: 'Quick bath and tidy including nail clipping, teeth brushing, and ear cleaning.'
+            }
+          }
+        ]
+      },
+      parentOrganization: { '@id': 'https://pawgo.com/#organization' }
+    },
+    {
+      '@type': 'Service',
+      '@id': `${baseUrl}/#service`,
+      name: `Mobile Pet Grooming in ${city.name}, ${state.code}`,
+      serviceType: 'Mobile Pet Grooming',
+      url: baseUrl,
+      description: `Cage-free mobile pet grooming in ${city.name} for dogs and cats. Available 7 days a week.`,
+      provider: { '@id': 'https://pawgo.com/#organization' },
+      areaServed: {
+        '@type': 'City',
+        name: city.name,
+        addressRegion: state.code,
+        addressCountry: 'US'
+      },
+      offers: {
+        '@type': 'Offer',
+        availability: 'https://schema.org/InStock',
+        areaServed: city.name
+      }
+    }
+  ];
+
+  if (faqs.length) {
+    graph.push({
+      '@type': 'FAQPage',
+      '@id': `${baseUrl}/#faq`,
+      mainEntity: faqs.map(f => ({
+        '@type': 'Question',
+        name: f.question,
+        acceptedAnswer: { '@type': 'Answer', text: f.answer }
+      }))
+    });
+  }
+
+  return { '@context': 'https://schema.org', '@graph': graph };
+}
+
+function generateStateSchema() {
+  const state = {
+    name: document.getElementById('state-name').value.trim() || 'Washington',
+    slug: document.getElementById('state-slug').value.trim() || 'washington'
+  };
+  const citiesRaw = document.getElementById('state-cities').value;
+  const cities = citiesRaw.split(',').map(c => c.trim()).filter(Boolean).map(c => ({
+    name: c,
+    url: `https://pawgo.com/us/${state.slug}/${slugify(c)}`
+  }));
+  const faqs = getFAQs('s', 2);
+
+  const baseUrl = `https://pawgo.com/us/${state.slug}`;
+
+  const graph = [
+    {
+      '@type': 'WebPage',
+      '@id': `${baseUrl}/#webpage`,
+      url: baseUrl,
+      name: `Mobile Pet Grooming in ${state.name} | Pawgo`,
+      description: `Mobile pet grooming in ${state.name} for dogs and cats. Pawgo connects you with certified groomers offering cage-free, at-home grooming services.`,
+      isPartOf: { '@id': 'https://pawgo.com/#website' },
+      about: { '@id': `${baseUrl}/#service` },
+      breadcrumb: { '@id': `${baseUrl}/#breadcrumb` },
+      inLanguage: 'en-US'
+    },
+    {
+      '@type': 'BreadcrumbList',
+      '@id': `${baseUrl}/#breadcrumb`,
+      name: `Breadcrumbs for ${state.name}`,
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://pawgo.com' },
+        { '@type': 'ListItem', position: 2, name: 'Service Areas', item: 'https://pawgo.com/service-areas' },
+        { '@type': 'ListItem', position: 3, name: state.name, item: baseUrl }
+      ]
+    },
+    {
+      '@type': 'LocalBusiness',
+      '@id': `${baseUrl}/#localbusiness`,
+      name: `Pawgo Mobile Pet Grooming ${state.name}`,
+      url: baseUrl,
+      image: 'https://pawgo.com/logo.png',
+      priceRange: '$$',
+      areaServed: { '@type': 'State', name: state.name },
+      parentOrganization: { '@id': 'https://pawgo.com/#organization' }
+    },
+    {
+      '@type': 'Service',
+      '@id': `${baseUrl}/#service`,
+      name: `Mobile Pet Grooming in ${state.name}`,
+      serviceType: 'Mobile Pet Grooming',
+      url: baseUrl,
+      description: `Professional mobile pet grooming in ${state.name}. Pawgo groomers provide cage-free, one-on-one grooming for dogs and cats directly at your home.`,
+      provider: { '@id': 'https://pawgo.com/#organization' },
+      areaServed: { '@type': 'State', name: state.name },
+      offers: {
+        '@type': 'Offer',
+        availability: 'https://schema.org/InStock',
+        areaServed: state.name
+      },
+      hasOfferCatalog: {
+        '@type': 'OfferCatalog',
+        name: `Pawgo Grooming Services in ${state.name}`,
+        itemListElement: [
+          { '@type': 'Offer', name: 'Full Groom', itemOffered: { '@type': 'Service', name: 'Full Pet Grooming' } },
+          { '@type': 'Offer', name: 'Bath & Tidy', itemOffered: { '@type': 'Service', name: 'Pet Bath and Tidy' } },
+          { '@type': 'Offer', name: 'Service Call', itemOffered: { '@type': 'Service', name: 'Quick Grooming Services' } }
+        ]
+      }
+    }
+  ];
+
+  if (cities.length) {
+    graph.push({
+      '@type': 'ItemList',
+      '@id': `${baseUrl}/#cities`,
+      name: `Cities Pawgo Serves in ${state.name}`,
+      numberOfItems: cities.length,
+      itemListElement: cities.map((city, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: city.name,
+        url: city.url
+      }))
+    });
+  }
+
+  if (faqs.length) {
+    graph.push({
+      '@type': 'FAQPage',
+      '@id': `${baseUrl}/#faq`,
+      mainEntity: faqs.map(f => ({
+        '@type': 'Question',
+        name: f.question,
+        acceptedAnswer: { '@type': 'Answer', text: f.answer }
+      }))
+    });
+  }
+
+  return { '@context': 'https://schema.org', '@graph': graph };
+}
+
+function syntaxHighlight(json) {
+  return json
+    .replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g, function(match) {
+      let cls = 'highlight-num';
+      if (/^"/.test(match)) {
+        if (/:$/.test(match)) cls = 'highlight-key';
+        else cls = 'highlight-str';
+      } else if (/true|false/.test(match)) cls = 'highlight-bool';
+      else if (/null/.test(match)) cls = 'highlight-null';
+      return `<span class="${cls}">${match}</span>`;
+    });
+}
+
+function validateSchema(schema) {
+  const issues = [];
+  const graph = schema['@graph'] || [];
+
+  // Check for Neighborhood type (the main bug)
+  const schemaStr = JSON.stringify(schema);
+  if (schemaStr.includes('"Neighborhood"')) {
+    issues.push({ type: 'err', msg: 'Found @type "Neighborhood" — not a valid schema.org type. Use "Place" instead.' });
+  } else {
+    issues.push({ type: 'ok', msg: 'No invalid Neighborhood types found.' });
+  }
+
+  // Check for serviceType on Organization
+  graph.forEach(node => {
+    if (node['@type'] === 'Organization' && node.serviceType) {
+      issues.push({ type: 'warn', msg: 'serviceType found on Organization node — move to Service node only.' });
+    }
+  });
+
+  // Check LocalBusiness has address
+  const lb = graph.find(n => n['@type'] === 'LocalBusiness');
+  if (lb) {
+    if (!lb.address) issues.push({ type: 'warn', msg: 'LocalBusiness missing address property — recommended for local SEO.' });
+    else issues.push({ type: 'ok', msg: 'LocalBusiness has valid address.' });
+    if (!lb.image) issues.push({ type: 'warn', msg: 'LocalBusiness missing image property.' });
+    else issues.push({ type: 'ok', msg: 'LocalBusiness has image.' });
+  }
+
+  // Check Service has required fields
+  const svc = graph.find(n => n['@type'] === 'Service');
+  if (svc) {
+    if (!svc.description) issues.push({ type: 'warn', msg: 'Service node missing description.' });
+    else issues.push({ type: 'ok', msg: 'Service node has description.' });
+    if (!svc.url) issues.push({ type: 'warn', msg: 'Service node missing url — recommended.' });
+    else issues.push({ type: 'ok', msg: 'Service node has url.' });
+  }
+
+  // Check breadcrumb
+  const bc = graph.find(n => n['@type'] === 'BreadcrumbList');
+  if (bc) issues.push({ type: 'ok', msg: 'BreadcrumbList present and structured.' });
+
+  // FAQ check
+  const faq = graph.find(n => n['@type'] === 'FAQPage');
+  if (faq) issues.push({ type: 'ok', msg: `FAQPage present with ${faq.mainEntity?.length || 0} question(s).` });
+
+  const errors = issues.filter(i => i.type === 'err').length;
+  const warns = issues.filter(i => i.type === 'warn').length;
+
+  return { issues, errors, warns, nodes: graph.length };
+}
+
+function generate() {
+  const schema = currentTab === 'city' ? generateCitySchema() : generateStateSchema();
+  generatedSchema = schema;
+
+  const json = JSON.stringify(schema, null, 2);
+  const highlighted = syntaxHighlight(json);
+  document.getElementById('code-area').innerHTML = `<pre>${highlighted}</pre>`;
+
+  const pageType = currentTab === 'city'
+    ? (document.getElementById('city-name').value || 'city') + ' · city page schema'
+    : (document.getElementById('state-name').value || 'state') + ' · state page schema';
+  document.getElementById('code-title').textContent = `${pageType} · JSON-LD`;
+
+  const result = validateSchema(schema);
+
+  document.getElementById('stat-status').textContent = result.errors === 0 ? 'clean' : 'issues found';
+  document.getElementById('stat-errors').textContent = result.errors;
+  document.getElementById('stat-warns').textContent = result.warns;
+  document.getElementById('stat-nodes').textContent = result.nodes;
+
+  document.getElementById('dot-errors').className = 'dot ' + (result.errors > 0 ? 'err' : 'ok');
+  document.getElementById('dot-warns').className = 'dot ' + (result.warns > 0 ? 'warn' : 'ok');
+  document.getElementById('dot-nodes').className = 'dot ok';
+
+  const issuesPanel = document.getElementById('issues-panel');
+  issuesPanel.style.display = 'block';
+  issuesPanel.innerHTML = result.issues.map(i => `
+    <div class="issue">
+      <span class="issue-icon ${i.type}">${i.type === 'ok' ? 'PASS' : i.type === 'warn' ? 'WARN' : 'ERR'}</span>
+      <span class="issue-text">${i.msg}</span>
+    </div>
+  `).join('');
+}
+
+function copySchema() {
+  if (!generatedSchema) return;
+  const json = JSON.stringify(generatedSchema, null, 2);
+  navigator.clipboard.writeText(json).then(() => {
+    const btn = document.getElementById('copy-btn');
+    btn.textContent = 'Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = 'Copy JSON';
+      btn.classList.remove('copied');
+    }, 2000);
+  });
+}
+
+function openValidator() {
+  window.open('https://validator.schema.org/', '_blank');
+}
+</script>
+</body>
+</html>
